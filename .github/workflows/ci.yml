@@ -1,0 +1,103 @@
+name: CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  backend:
+    name: 后端构建（JDK 17 / SpringBoot 3）
+    runs-on: ubuntu-latest
+    steps:
+      - name: 拉取代码
+        uses: actions/checkout@v4
+
+      - name: 安装 JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: maven
+
+      - name: 校验两份 schema.sql 是否同步
+        run: |
+          diff -u parking-backend/parking-server/src/main/resources/db/schema.sql deploy/sql/schema.sql \
+            || { echo "::error::schema.sql 两份副本不一致，请执行 cp parking-backend/parking-server/src/main/resources/db/schema.sql deploy/sql/schema.sql"; exit 1; }
+
+      - name: Maven 打包（common / api / server / device）
+        working-directory: parking-backend
+        run: mvn -B -ntp clean package -DskipTests
+
+      - name: 检查产物
+        working-directory: parking-backend
+        run: ls -lh parking-server/target/smart-parking-server.jar
+
+      - name: 上传 jar
+        uses: actions/upload-artifact@v4
+        with:
+          name: smart-parking-server
+          path: parking-backend/parking-server/target/smart-parking-server.jar
+          retention-days: 7
+
+  frontend:
+    name: 前端构建（Node 20 / Vite）
+    runs-on: ubuntu-latest
+    steps:
+      - name: 拉取代码
+        uses: actions/checkout@v4
+
+      - name: 安装 Node 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: npm
+          cache-dependency-path: parking-admin-web/package-lock.json
+
+      - name: 安装依赖
+        working-directory: parking-admin-web
+        run: npm ci
+
+      - name: 构建
+        working-directory: parking-admin-web
+        run: npm run build
+
+      - name: 上传 dist
+        uses: actions/upload-artifact@v4
+        with:
+          name: parking-admin-web-dist
+          path: parking-admin-web/dist
+          retention-days: 7
+
+  miniapp:
+    name: 小程序基本检查
+    runs-on: ubuntu-latest
+    steps:
+      - name: 拉取代码
+        uses: actions/checkout@v4
+
+      - name: 校验 app.json 与页面路径
+        run: |
+          python3 - <<'PY'
+          import json, os, sys
+          root = 'parking-miniapp'
+          app = json.load(open(os.path.join(root, 'app.json'), encoding='utf-8'))
+          pages = app.get('pages') or []
+          missing = [p for p in pages if not any(
+              os.path.exists(os.path.join(root, p + ext))
+              for ext in ('.wxml', '.js', '.vue'))]
+          print('页面数:', len(pages))
+          if missing:
+              print('::error::以下页面在 app.json 里注册但文件不存在:', missing)
+              sys.exit(1)
+          print('全部页面文件齐全')
+          PY

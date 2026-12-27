@@ -1,6 +1,10 @@
 # 智慧停车系统（前后端分离）
 
+[![CI](https://github.com/15304323223/smart-parking/actions/workflows/ci.yml/badge.svg)](https://github.com/15304323223/smart-parking/actions/workflows/ci.yml)
+
 一个可运行、可演示的智慧停车全栈项目：运营后台（Vue3）+ 后端多模块（Spring Boot 3）+ 车主端微信小程序 + 设备接入模块。
+
+每次 push 到 `main` 会自动跑三个并行任务：后端 Maven 打包（JDK 17）、前端 Vite 构建（Node 20）、小程序页面完整性检查；后端 jar 与前端 dist 作为 artifact 保留 7 天。CI 还会比对两份 `schema.sql`，防止建表脚本改一处漏一处。
 
 ## 一、快速开始（3 步跑起来）
 
