@@ -1,0 +1,91 @@
+<view class="container">
+  <!-- 绑定车牌 -->
+  <view class="card">
+    <view class="card-title">🚗 绑定我的车牌</view>
+    <input class="plate-input" placeholder="请输入车牌，如 沪A12345" value="{{plateNo}}"
+           bindinput="onPlateInput" maxlength="8" />
+    <view class="btn-primary" style="margin-top: 20rpx" bindtap="bindPlate">绑定 / 登录</view>
+  </view>
+
+  <!-- 车辆状态 -->
+  <view class="card" wx:if="{{info}}">
+    <view class="card-title">当前停车状态</view>
+
+    <block wx:if="{{info.onSite}}">
+      <view class="row">
+        <text class="label">车场</text>
+        <text class="value">{{info.lotName}}</text>
+      </view>
+      <view class="row">
+        <text class="label">车牌 / 车位</text>
+        <text class="value">{{info.plateNo}} / {{info.spaceNo || '-'}}</text>
+      </view>
+      <view class="row">
+        <text class="label">入场时间</text>
+        <text class="value">{{info.entryTime}}</text>
+      </view>
+      <view class="row">
+        <text class="label">已停时长</text>
+        <text class="value">{{durationText}}</text>
+      </view>
+      <view class="row">
+        <text class="label">当前预估</text>
+        <text class="amount">¥{{info.estimatedAmount}}</text>
+      </view>
+    </block>
+
+    <view wx:else class="empty">
+      <text class="muted">车辆当前不在场</text>
+    </view>
+
+    <!-- 待支付 -->
+    <block wx:if="{{info.orderNo}}">
+      <view class="divider"></view>
+      <view class="row">
+        <text class="label">待支付订单</text>
+        <text class="value">{{info.orderNo}}</text>
+      </view>
+      <view class="row">
+        <text class="label">应付金额</text>
+        <text class="amount">¥{{info.needPayAmount}}</text>
+      </view>
+      <view class="btn-primary" bindtap="goPay">立即缴费</view>
+    </block>
+  </view>
+
+  <!-- 月卡 -->
+  <view class="card">
+    <view class="card-title">🎫 我的月卡</view>
+    <block wx:if="{{card}}">
+      <view class="row">
+        <text class="label">有效期</text>
+        <text class="value">{{card.startDate}} 至 {{card.endDate}}</text>
+      </view>
+      <view class="row">
+        <text class="label">状态</text>
+        <text class="value {{cardValid ? 'ok' : 'warn'}}">{{cardValid ? '生效中（出场免费）' : '已到期 / 已停用'}}</text>
+      </view>
+    </block>
+    <view wx:else class="empty"><text class="muted">暂无月卡，办理后出场自动免费放行</text></view>
+    <view class="btn-primary" style="margin-top: 20rpx" bindtap="buyCard">
+      {{card ? '续费 1 个月（¥300）' : '办理 1 个月（¥300）'}}
+    </view>
+  </view>
+
+  <!-- 无感支付 -->
+  <view class="card">
+    <view class="card-title">⚡ 无感支付</view>
+    <view class="row">
+      <text class="label">{{autoPay ? '已开通，出场自动扣款开闸' : '未开通，出场需手动缴费'}}</text>
+      <switch checked="{{autoPay}}" color="#16a34a" bindchange="toggleAutoPay" />
+    </view>
+  </view>
+
+  <view class="card">
+    <view class="btn-ghost" bindtap="goRecord">查看我的停车记录</view>
+  </view>
+
+  <view class="muted" style="text-align:center">
+    提示：出场前 15 分钟免费，超时按规则计费
+  </view>
+</view>

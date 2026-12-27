@@ -1,0 +1,34 @@
+<view class="container">
+  <view class="card" wx:for="{{orders}}" wx:key="id">
+    <view class="row">
+      <text class="label">订单号</text>
+      <text class="value">{{item.orderNo}}</text>
+    </view>
+    <view class="row">
+      <text class="label">车牌</text>
+      <text class="value">{{item.plateNo}}</text>
+    </view>
+    <view class="row">
+      <text class="label">入场 / 出场</text>
+      <text class="value">{{item.entryTime}} ~ {{item.exitTime}}</text>
+    </view>
+    <view class="row">
+      <text class="label">时长</text>
+      <text class="value">{{item.durationMinutes}} 分钟</text>
+    </view>
+    <view class="row">
+      <text class="label">金额</text>
+      <text class="amount">¥{{item.receivableAmount}}</text>
+    </view>
+    <view class="row">
+      <text class="label">状态</text>
+      <text class="value">{{item.statusText}}</text>
+    </view>
+    <view class="btn-primary" style="margin-top: 16rpx" wx:if="{{item.status === 0}}"
+          data-orderno="{{item.orderNo}}" bindtap="pay">去支付</view>
+  </view>
+
+  <view class="muted" style="text-align:center" wx:if="{{orders.length === 0}}">
+    暂无停车记录，先绑定车牌吧
+  </view>
+</view>
