@@ -95,20 +95,6 @@
           <span>账号已绑定停车场，登录后直接进入本场系统，无需选择</span>
         </div>
 
-        <!-- 指定停车场（折叠） -->
-        <div v-if="!locked" class="more">
-          <div class="more-switch" @click="showTenantPick = !showTenantPick">
-            {{ showTenantPick ? '收起' : '指定停车场登录' }}
-            <el-icon class="chev" :class="{ open: showTenantPick }"><ArrowDown /></el-icon>
-          </div>
-          <el-select v-show="showTenantPick" v-model="form.tenantCode" clearable filterable
-                     placeholder="留空 = 按账号自动识别" size="large" class="tenant-select"
-                     :loading="tenantLoading">
-            <el-option v-for="t in tenants" :key="t.tenantCode"
-                       :label="`${t.tenantCode} · ${t.tenantName}`" :value="t.tenantCode" />
-          </el-select>
-        </div>
-
         <div v-if="locked" class="locked-tip">
           本入口仅限该停车场账号登录；平台运营人员请前往
           <a href="#/login" @click.prevent="goPlatFormLogin">平台登录</a>
@@ -149,17 +135,14 @@ import { ElMessage } from 'element-plus'
 import {
   User, Lock, ArrowDown, Key, Odometer, Wallet, Connection, CircleCheckFilled, OfficeBuilding
 } from '@element-plus/icons-vue'
-import { login, tenantPublicOptions, platformPublicConfig, tenantLoginTenant } from '../api'
+import { login, platformPublicConfig, tenantLoginTenant } from '../api'
 
 const router = useRouter()
 const loading = ref(false)
-const tenantLoading = ref(false)
-const tenants = ref([])
 const platformName = ref(localStorage.getItem('parking_platform_name') || '智慧停车云平台')
 const platformSubtitle = ref(localStorage.getItem('parking_platform_subtitle') || 'Multi-Tenant Parking Cloud')
 const entryTenant = ref(null)
 const locked = ref(false)
-const showTenantPick = ref(false)
 const showDemo = ref(false)
 const remember = ref(!!localStorage.getItem('parking_remember_username'))
 const form = ref({
@@ -234,17 +217,6 @@ const loadEntry = async (params) => {
   }
 }
 
-const loadTenants = async () => {
-  tenantLoading.value = true
-  try {
-    tenants.value = await tenantPublicOptions()
-  } catch (e) {
-    tenants.value = []
-  } finally {
-    tenantLoading.value = false
-  }
-}
-
 const goPlatFormLogin = () => {
   window.location.hash = '#/login'
   window.location.reload()
@@ -252,7 +224,7 @@ const goPlatFormLogin = () => {
 
 onMounted(async () => {
   await loadPlatform()
-  await Promise.all([loadTenants(), loadEntry(readQuery())])
+  await loadEntry(readQuery())
 })
 
 const onSubmit = async () => {
@@ -678,11 +650,6 @@ const onSubmit = async () => {
 }
 
 /* 折叠区 */
-.more {
-  margin-top: 14px;
-}
-
-.more-switch,
 .demo-switch {
   display: inline-flex;
   align-items: center;
@@ -693,7 +660,6 @@ const onSubmit = async () => {
   user-select: none;
 }
 
-.more-switch:hover,
 .demo-switch:hover {
   color: #2563eb;
 }
@@ -704,11 +670,6 @@ const onSubmit = async () => {
 
 .chev.open {
   transform: rotate(180deg);
-}
-
-.tenant-select {
-  width: 100%;
-  margin-top: 9px;
 }
 
 .locked-tip {
@@ -724,7 +685,7 @@ const onSubmit = async () => {
 }
 
 .demo {
-  margin-top: 10px;
+  margin-top: 14px;
 }
 
 .demo-list {
