@@ -14,7 +14,10 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.util.StringUtils;
 
+import java.time.format.DateTimeFormatter;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 
 /**
  * 运营后台登录（多租户，账号自带停车场归属）。
@@ -106,6 +109,76 @@ public class AuthService {
         result.setTenantCode(tenant.getTenantCode());
         result.setTenantName(tenant.getTenantName());
         return result;
+    }
+
+    // ==================== 账号设置（当前登录人自助） ====================
+
+    /**
+     * 当前登录人的资料。平台账号（tenant_id=0）没有归属停车场，tenantCode/tenantName 返回 null。
+     */
+    public Map<String, Object> profile() {
+        SysUser user = currentUser();
+        Tenant tenant = (user.getTenantId() != null && user.getTenantId() > 0)
+                ? tenantMapper.selectById(user.getTenantId()) : null;
+        Map<String, Object> data = new LinkedHashMap<>();
+        data.put("id", user.getId());
+        data.put("username", user.getUsername());
+        data.put("realName", user.getRealName());
+        data.put("role", user.getRole());
+        data.put("status", user.getStatus());
+        data.put("tenantId", user.getTenantId());
+        data.put("tenantCode", tenant == null ? null : tenant.getTenantCode());
+        data.put("tenantName", tenant == null ? null : tenant.getTenantName());
+        data.put("createTime", user.getCreateTime() == null ? null
+                : user.getCreateTime().format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")));
+        return data;
+    }
+
+    /**
+     * 改自己的姓名（账号名不可改：它是全局唯一的登录标识，改了整个登录规则都要动）
+     */
+    public Map<String, Object> updateProfile(String realName) {
+        if (!StringUtils.hasText(realName)) {
+            throw new BizException(400, "姓名不能为空");
+        }
+        String name = realName.trim();
+        if (name.length() > 32) {
+            throw new BizException(400, "姓名最长 32 个字符");
+        }
+        SysUser user = currentUser();
+        user.setRealName(name);
+        userMapper.updateById(user);
+        return profile();
+    }
+
+    /**
+     * 改自己的密码：必须校验旧密码，新密码不能和旧的一样
+     */
+    public void changePassword(String oldPassword, String newPassword) {
+        SysUser user = currentUser();
+        if (!StringUtils.hasText(oldPassword) || !oldPassword.equals(user.getPassword())) {
+            throw new BizException(400, "当前密码不正确");
+        }
+        if (!StringUtils.hasText(newPassword) || newPassword.length() < 6) {
+            throw new BizException(400, "新密码至少 6 位");
+        }
+        if (newPassword.equals(oldPassword)) {
+            throw new BizException(400, "新密码不能与当前密码相同");
+        }
+        user.setPassword(newPassword);
+        userMapper.updateById(user);
+    }
+
+    private SysUser currentUser() {
+        Long userId = TenantContext.currentUserId();
+        if (userId == null) {
+            throw new BizException(401, "登录已失效，请重新登录");
+        }
+        SysUser user = userMapper.selectById(userId);
+        if (user == null) {
+            throw new BizException(401, "账号不存在，请重新登录");
+        }
+        return user;
     }
 
     private Tenant resolveTenant(String tenantCode) {

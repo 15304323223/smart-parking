@@ -20,7 +20,8 @@ const routes = [
       { path: 'autopay', name: '无感支付', component: () => import('../views/AutoPay.vue') },
       { path: 'tenants', name: '租户管理', component: () => import('../views/Tenants.vue') },
       { path: 'users', name: '账号管理', component: () => import('../views/Users.vue') },
-      { path: 'settings', name: '平台设置', component: () => import('../views/Settings.vue') }
+      { path: 'settings', name: '平台设置', component: () => import('../views/Settings.vue') },
+      { path: 'profile', name: '账号设置', component: () => import('../views/Profile.vue') }
     ]
   }
 ]

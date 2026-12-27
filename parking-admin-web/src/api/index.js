@@ -2,6 +2,9 @@ import request from './request'
 
 // 认证
 export const login = (data) => request.post('/auth/login', data)
+export const myProfile = () => request.get('/auth/profile')
+export const updateMyProfile = (data) => request.put('/auth/profile', data)
+export const changeMyPassword = (data) => request.post('/auth/password', data)
 
 // 车场
 export const lotList = () => request.get('/lot/list')

@@ -36,17 +36,29 @@
             <el-option v-for="t in tenantList" :key="t.id"
                        :label="`${t.tenantCode} · ${t.tenantName}`" :value="t.id" />
           </el-select>
-          <div class="user-chip">
-            <div class="avatar" :class="{ platform: isPlatform }">{{ avatarText }}</div>
-            <div class="user-meta">
-              <div class="user-name">
-                {{ username }}
-                <span class="role-tag" :class="isPlatform ? 'platform' : 'tenant'">{{ roleLabel }}</span>
+          <el-dropdown trigger="click" @command="onUserCommand">
+            <div class="user-chip">
+              <div class="avatar" :class="{ platform: isPlatform }">{{ avatarText }}</div>
+              <div class="user-meta">
+                <div class="user-name">
+                  {{ username }}
+                  <span class="role-tag" :class="isPlatform ? 'platform' : 'tenant'">{{ roleLabel }}</span>
+                </div>
+                <div class="user-sub">{{ tenantCode ? tenantCode + ' · ' : '' }}{{ tenantName }}</div>
               </div>
-              <div class="user-sub">{{ tenantCode ? tenantCode + ' · ' : '' }}{{ tenantName }}</div>
+              <el-icon class="caret"><ArrowDown /></el-icon>
             </div>
-          </div>
-          <el-button link type="primary" @click="logout">退出</el-button>
+            <template #dropdown>
+              <el-dropdown-menu>
+                <el-dropdown-item command="profile">
+                  <el-icon><Setting /></el-icon>账号设置
+                </el-dropdown-item>
+                <el-dropdown-item command="logout" divided>
+                  <el-icon><SwitchButton /></el-icon>退出登录
+                </el-dropdown-item>
+              </el-dropdown-menu>
+            </template>
+          </el-dropdown>
         </div>
       </el-header>
       <el-main class="main">
@@ -57,13 +69,14 @@
 </template>
 
 <script setup>
-import { computed, onMounted, ref } from 'vue'
+import { computed, onMounted, onUnmounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
 import { tenantOptions, platformPublicConfig } from '../api'
 
 const router = useRouter()
-const username = computed(() => localStorage.getItem('parking_user') || 'admin')
+const username = ref(localStorage.getItem('parking_user') || 'admin')
+const syncUsername = () => { username.value = localStorage.getItem('parking_user') || 'admin' }
 // 左上角头像取姓名最后一个字（「赵经理」取「经」不自然，取首字更好认）
 const avatarText = computed(() => (username.value || 'U').trim().slice(0, 1).toUpperCase())
 const platformName = ref(localStorage.getItem('parking_platform_name') || '智慧停车云平台')
@@ -77,6 +90,14 @@ const tenantName = ref(localStorage.getItem('parking_tenant_name') || '默认租
 const tenantCode = ref(localStorage.getItem('parking_tenant_code') || '')
 const currentTenant = ref(Number(localStorage.getItem('parking_tenant') || 1))
 const tenantList = ref([])
+
+onMounted(() => {
+  window.addEventListener('parking:profile-updated', syncUsername)
+})
+
+onUnmounted(() => {
+  window.removeEventListener('parking:profile-updated', syncUsername)
+})
 
 onMounted(async () => {
   // 平台名称以服务端配置为准，登录页已缓存过就用缓存先显示
@@ -115,6 +136,14 @@ const switchTenant = (id) => {
 const openScreen = () => {
   const tenantId = localStorage.getItem('parking_tenant') || '1'
   window.open(`${window.location.origin}${window.location.pathname}#/screen?tenantId=${tenantId}`, '_blank')
+}
+
+const onUserCommand = (command) => {
+  if (command === 'profile') {
+    router.push('/profile')
+  } else if (command === 'logout') {
+    logout()
+  }
 }
 
 const logout = () => {
@@ -178,10 +207,23 @@ const logout = () => {
   display: flex;
   align-items: center;
   gap: 8px;
-  padding: 3px 10px 3px 3px;
+  padding: 3px 8px 3px 3px;
+  cursor: pointer;
+  outline: none;
+  transition: border-color 0.2s, box-shadow 0.2s;
   border-radius: 22px;
   background: #f8fafc;
   border: 1px solid #e2e8f0;
+}
+
+.user-chip:hover {
+  border-color: #bfdbfe;
+  box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.12);
+}
+
+.user-chip .caret {
+  color: #94a3b8;
+  font-size: 12px;
 }
 
 .user-chip .avatar {
