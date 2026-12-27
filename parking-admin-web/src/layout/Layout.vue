@@ -1,10 +1,18 @@
 <template>
   <el-container class="layout">
-    <el-aside width="220px" class="aside">
-      <div class="logo">🅿️ {{ platformName }}</div>
-      <div class="tenant-box">
-        <div class="tenant-name">{{ tenantName }}</div>
-        <div class="tenant-code">{{ tenantCode }}</div>
+    <el-aside width="232px" class="aside">
+      <div class="brand">{{ platformName }}</div>
+      <div class="user-box">
+        <div class="avatar">{{ avatarText }}</div>
+        <div class="user-meta">
+          <div class="user-name">
+            {{ username }}
+            <span v-if="isPlatform" class="mini-tag platform">超管</span>
+          </div>
+          <el-tooltip :content="tenantName" placement="right" :show-after="300">
+            <div class="user-sub">{{ tenantCode ? tenantCode + ' · ' : '' }}{{ tenantName }}</div>
+          </el-tooltip>
+        </div>
       </div>
       <el-menu :default-active="$route.path" router class="menu" background-color="#0f172a"
                text-color="#cbd5e1" active-text-color="#38bdf8">
@@ -39,7 +47,6 @@
             </el-select>
           </template>
           <span v-else class="mode-tag tenant">当前租户</span>
-          <span class="user">{{ username }}</span>
           <el-button link type="primary" @click="logout">退出</el-button>
         </div>
       </el-header>
@@ -58,6 +65,8 @@ import { tenantOptions, platformPublicConfig } from '../api'
 
 const router = useRouter()
 const username = computed(() => localStorage.getItem('parking_user') || 'admin')
+// 左上角头像取姓名最后一个字（「赵经理」取「经」不自然，取首字更好认）
+const avatarText = computed(() => (username.value || 'U').trim().slice(0, 1).toUpperCase())
 const platformName = ref(localStorage.getItem('parking_platform_name') || '智慧停车云平台')
 const role = ref(localStorage.getItem('parking_role') || 'ADMIN')
 const isPlatform = computed(() => role.value === 'PLATFORM')
@@ -128,38 +137,79 @@ const logout = () => {
   flex-direction: column;
 }
 
-.logo {
-  height: 60px;
+.brand {
+  height: 42px;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 17px;
-  font-weight: 700;
-  color: #fff;
-  letter-spacing: 1px;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-}
-
-.tenant-box {
-  padding: 10px 14px;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-  background: rgba(56, 189, 248, 0.08);
-}
-
-.tenant-name {
   font-size: 13px;
-  color: #e2e8f0;
   font-weight: 600;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  color: #94a3b8;
+  letter-spacing: 0.5px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.user-box {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 10px 8px;
+  padding: 12px 12px;
+  border-radius: 10px;
+  border: 1px solid rgba(56, 189, 248, 0.25);
+  background: linear-gradient(135deg, rgba(56, 189, 248, 0.16), rgba(59, 130, 246, 0.06));
+}
+
+.avatar {
+  flex: 0 0 auto;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+  font-weight: 700;
+  color: #0f172a;
+  background: linear-gradient(135deg, #7dd3fc, #38bdf8);
+  box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.2);
+}
+
+.user-meta {
+  min-width: 0;
+}
+
+.user-name {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+  font-weight: 600;
+  color: #f1f5f9;
+  line-height: 1.2;
   white-space: nowrap;
 }
 
-.tenant-code {
+.mini-tag {
+  font-size: 10px;
+  font-weight: 500;
+  line-height: 1.6;
+  padding: 0 5px;
+  border-radius: 8px;
+}
+
+.mini-tag.platform {
+  color: #ddd6fe;
+  background: rgba(124, 58, 237, 0.45);
+}
+
+.user-sub {
+  margin-top: 3px;
   font-size: 11px;
-  color: #38bdf8;
-  margin-top: 2px;
-  letter-spacing: 1px;
+  color: #7dd3fc;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .menu {
@@ -210,11 +260,6 @@ const logout = () => {
 .mode-tag.tenant {
   color: #0369a1;
   background: #e0f2fe;
-}
-
-.user {
-  color: #6b7280;
-  font-size: 13px;
 }
 
 .main {
