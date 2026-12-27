@@ -287,7 +287,7 @@ const onSubmit = async () => {
 .login-page {
   min-height: 100vh;
   display: grid;
-  grid-template-columns: 1.05fr 1fr;
+  grid-template-columns: 2fr 1fr;
   background: #fff;
 }
 
@@ -297,8 +297,7 @@ const onSubmit = async () => {
   overflow: hidden;
   background: linear-gradient(150deg, #0b1220 0%, #101c33 45%, #0d2a4a 100%);
   color: #e2e8f0;
-  display: flex;
-  align-items: center;
+  display: block;
 }
 
 .brand-grid {
@@ -339,10 +338,11 @@ const onSubmit = async () => {
 .brand-inner {
   position: relative;
   z-index: 2;
-  padding: 56px 60px;
+  padding: 84px 60px 52px;
   width: 100%;
-  max-width: 620px;
+  max-width: 700px;
   margin: 0 auto;
+  box-sizing: border-box;
   display: flex;
   flex-direction: column;
   min-height: 100%;
@@ -404,8 +404,8 @@ const onSubmit = async () => {
 
 .brand-copy h1 {
   margin: 0;
-  font-size: 38px;
-  line-height: 1.25;
+  font-size: 42px;
+  line-height: 1.24;
   font-weight: 700;
   letter-spacing: 0.5px;
   background: linear-gradient(100deg, #ffffff 20%, #93c5fd 90%);
@@ -416,10 +416,10 @@ const onSubmit = async () => {
 
 .brand-copy p {
   margin: 16px 0 0;
-  font-size: 14px;
+  font-size: 14.5px;
   line-height: 1.8;
   color: #94a3b8;
-  max-width: 500px;
+  max-width: 540px;
 }
 
 .features {
@@ -488,18 +488,18 @@ const onSubmit = async () => {
 
 .lot-deco {
   position: absolute;
-  right: 42px;
-  bottom: 108px;
+  right: 46px;
+  bottom: 46px;
   display: grid;
-  grid-template-columns: repeat(4, 52px);
+  grid-template-columns: repeat(4, 50px);
   gap: 8px;
   transform: rotate(-6deg);
-  opacity: 0.5;
+  opacity: 0.3;
   pointer-events: none;
 }
 
 .lot-deco span {
-  height: 32px;
+  height: 30px;
   border: 1px dashed rgba(147, 197, 253, 0.45);
   border-radius: 5px;
   background: rgba(59, 130, 246, 0.04);
@@ -791,9 +791,13 @@ const onSubmit = async () => {
 }
 
 /* ---------- 响应式 ---------- */
-@media (max-width: 1080px) {
+@media (max-width: 1180px) {
   .brand-copy h1 {
-    font-size: 30px;
+    font-size: 32px;
+  }
+
+  .lot-deco {
+    display: none;
   }
 
   .features {
@@ -801,7 +805,7 @@ const onSubmit = async () => {
   }
 
   .brand-inner {
-    padding: 44px 40px;
+    padding: 52px 40px 40px;
     gap: 28px;
   }
 }
