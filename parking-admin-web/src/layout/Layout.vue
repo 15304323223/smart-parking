@@ -1,18 +1,10 @@
 <template>
   <el-container class="layout">
-    <el-aside width="232px" class="aside">
-      <div class="brand">{{ platformName }}</div>
-      <div class="user-box">
-        <div class="avatar">{{ avatarText }}</div>
-        <div class="user-meta">
-          <div class="user-name">
-            {{ username }}
-            <span v-if="isPlatform" class="mini-tag platform">超管</span>
-          </div>
-          <el-tooltip :content="tenantName" placement="right" :show-after="300">
-            <div class="user-sub">{{ tenantCode ? tenantCode + ' · ' : '' }}{{ tenantName }}</div>
-          </el-tooltip>
-        </div>
+    <el-aside width="220px" class="aside">
+      <div class="logo">🅿️ {{ platformName }}</div>
+      <div class="tenant-box">
+        <div class="tenant-name">{{ tenantName }}</div>
+        <div class="tenant-code">{{ tenantCode }}</div>
       </div>
       <el-menu :default-active="$route.path" router class="menu" background-color="#0f172a"
                text-color="#cbd5e1" active-text-color="#38bdf8">
@@ -39,14 +31,21 @@
       <el-header class="header">
         <span class="header-title">{{ $route.name }}</span>
         <div class="header-right">
-          <template v-if="isPlatform">
-            <span class="mode-tag">超级管理员</span>
-            <el-select v-model="currentTenant" size="small" style="width: 190px" @change="switchTenant">
-              <el-option v-for="t in tenantList" :key="t.id"
-                         :label="`${t.tenantCode} · ${t.tenantName}`" :value="t.id" />
-            </el-select>
-          </template>
-          <span v-else class="mode-tag tenant">当前租户</span>
+          <el-select v-if="isPlatform" v-model="currentTenant" size="small"
+                     style="width: 200px" @change="switchTenant">
+            <el-option v-for="t in tenantList" :key="t.id"
+                       :label="`${t.tenantCode} · ${t.tenantName}`" :value="t.id" />
+          </el-select>
+          <div class="user-chip">
+            <div class="avatar" :class="{ platform: isPlatform }">{{ avatarText }}</div>
+            <div class="user-meta">
+              <div class="user-name">
+                {{ username }}
+                <span class="role-tag" :class="isPlatform ? 'platform' : 'tenant'">{{ roleLabel }}</span>
+              </div>
+              <div class="user-sub">{{ tenantCode ? tenantCode + ' · ' : '' }}{{ tenantName }}</div>
+            </div>
+          </div>
           <el-button link type="primary" @click="logout">退出</el-button>
         </div>
       </el-header>
@@ -70,6 +69,10 @@ const avatarText = computed(() => (username.value || 'U').trim().slice(0, 1).toU
 const platformName = ref(localStorage.getItem('parking_platform_name') || '智慧停车云平台')
 const role = ref(localStorage.getItem('parking_role') || 'ADMIN')
 const isPlatform = computed(() => role.value === 'PLATFORM')
+const roleLabel = computed(() => {
+  if (isPlatform.value) return '超级管理员'
+  return role.value === 'ADMIN' ? '租户管理员' : '操作员'
+})
 const tenantName = ref(localStorage.getItem('parking_tenant_name') || '默认租户')
 const tenantCode = ref(localStorage.getItem('parking_tenant_code') || '')
 const currentTenant = ref(Number(localStorage.getItem('parking_tenant') || 1))
@@ -137,33 +140,54 @@ const logout = () => {
   flex-direction: column;
 }
 
-.brand {
-  height: 42px;
+.logo {
+  height: 60px;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 13px;
-  font-weight: 600;
-  color: #94a3b8;
-  letter-spacing: 0.5px;
+  font-size: 17px;
+  font-weight: 700;
+  color: #fff;
+  letter-spacing: 1px;
   border-bottom: 1px solid rgba(255, 255, 255, 0.08);
 }
 
-.user-box {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  margin: 0 10px 8px;
-  padding: 12px 12px;
-  border-radius: 10px;
-  border: 1px solid rgba(56, 189, 248, 0.25);
-  background: linear-gradient(135deg, rgba(56, 189, 248, 0.16), rgba(59, 130, 246, 0.06));
+.tenant-box {
+  padding: 10px 14px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(56, 189, 248, 0.08);
 }
 
-.avatar {
+.tenant-name {
+  font-size: 13px;
+  color: #e2e8f0;
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tenant-code {
+  font-size: 11px;
+  color: #38bdf8;
+  margin-top: 2px;
+  letter-spacing: 1px;
+}
+
+.user-chip {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 3px 10px 3px 3px;
+  border-radius: 22px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+}
+
+.user-chip .avatar {
   flex: 0 0 auto;
-  width: 36px;
-  height: 36px;
+  width: 32px;
+  height: 32px;
   border-radius: 50%;
   display: flex;
   align-items: center;
@@ -172,7 +196,11 @@ const logout = () => {
   font-weight: 700;
   color: #0f172a;
   background: linear-gradient(135deg, #7dd3fc, #38bdf8);
-  box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.2);
+}
+
+.user-chip .avatar.platform {
+  background: linear-gradient(135deg, #c4b5fd, #8b5cf6);
+  color: #fff;
 }
 
 .user-meta {
@@ -183,30 +211,36 @@ const logout = () => {
   display: flex;
   align-items: center;
   gap: 6px;
-  font-size: 14px;
+  font-size: 13px;
   font-weight: 600;
-  color: #f1f5f9;
+  color: #1f2937;
   line-height: 1.2;
   white-space: nowrap;
 }
 
-.mini-tag {
+.role-tag {
   font-size: 10px;
   font-weight: 500;
-  line-height: 1.6;
-  padding: 0 5px;
+  line-height: 1.7;
+  padding: 0 6px;
   border-radius: 8px;
 }
 
-.mini-tag.platform {
-  color: #ddd6fe;
-  background: rgba(124, 58, 237, 0.45);
+.role-tag.platform {
+  color: #7c3aed;
+  background: #f3e8ff;
+}
+
+.role-tag.tenant {
+  color: #0369a1;
+  background: #e0f2fe;
 }
 
 .user-sub {
-  margin-top: 3px;
+  margin-top: 2px;
   font-size: 11px;
-  color: #7dd3fc;
+  color: #94a3b8;
+  max-width: 190px;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
