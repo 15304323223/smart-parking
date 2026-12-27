@@ -2,10 +2,6 @@
   <el-container class="layout">
     <el-aside width="220px" class="aside">
       <div class="logo">🅿️ {{ platformName }}</div>
-      <div class="tenant-box">
-        <div class="tenant-name">{{ tenantName }}</div>
-        <div class="tenant-code">{{ tenantCode }}</div>
-      </div>
       <el-menu :default-active="$route.path" router class="menu" background-color="#0f172a"
                text-color="#cbd5e1" active-text-color="#38bdf8">
         <el-menu-item index="/dashboard"><el-icon><DataLine /></el-icon>运营概览</el-menu-item>
@@ -179,28 +175,6 @@ const logout = () => {
   color: #fff;
   letter-spacing: 1px;
   border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-}
-
-.tenant-box {
-  padding: 10px 14px;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-  background: rgba(56, 189, 248, 0.08);
-}
-
-.tenant-name {
-  font-size: 13px;
-  color: #e2e8f0;
-  font-weight: 600;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.tenant-code {
-  font-size: 11px;
-  color: #38bdf8;
-  margin-top: 2px;
-  letter-spacing: 1px;
 }
 
 .user-chip {
